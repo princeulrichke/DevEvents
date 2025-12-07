@@ -126,8 +126,10 @@ const EventSchema = new Schema<IEvent>(
 );
 
 // Pre-save hook for slug generation and data normalization
-EventSchema.pre('save', function (next) {
-  const event = this as IEvent;
+import type { HydratedDocument } from 'mongoose';
+
+EventSchema.pre('save', async function (this: HydratedDocument<IEvent>) {
+  const event = this;
 
   // Generate slug only if title changed or document is new
   if (event.isModified('title') || event.isNew) {
@@ -143,8 +145,6 @@ EventSchema.pre('save', function (next) {
   if (event.isModified('time')) {
     event.time = normalizeTime(event.time);
   }
-
-  next();
 });
 
 // Helper function to generate URL-friendly slug
